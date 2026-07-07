@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>新建产品-商店信息</title>
+<style>
+*{box-sizing: border-box;margin:0;padding:0;font-family:system-ui,-apple-system}
+body{background:#eee;display:flex;align-items:center;justify-content:center;height:100vh}
+.modal{width:960px;background:#fff;border-radius:8px;box-shadow:0 4px 20px #0002;overflow:hidden}
+.modal-header{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #eee}
+.modal-header h2{font-size:18px;font-weight:500}
+.close{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;color:#666}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #eee}
+.tab-item{padding:14px 0;text-align:center;font-size:16px;color:#999;cursor:pointer}
+.tab-item.active{color:#8046e0;border-bottom:2px solid #8046e0;font-weight:500}
+.content-wrap{padding:20px}
+.channel-panel{border:1px solid #e5e7eb;border-radius:6px;margin-bottom:12px}
+.panel-head{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.panel-title{display:flex;align-items:center;gap:8px;font-size:15px}
+.panel-body{padding:0 16px 16px;display:block}
+.form-item{margin-top:14px}
+.form-label{display:block;font-size:13px;color:#444;margin-bottom:6px}
+.form-input{width:100%;padding:10px 12px;border:1px solid #e5e7eb;border-radius:6px;font-size:14px}
+#priceInput::placeholder{
+    font-size:11px;
+}
+.form-input:disabled{background:#f5f5f5;color:#999;cursor:not-allowed}
+.discount-block{margin-top:16px;padding:14px;background:#f8f7ff;border-radius:6px;display:none;position:relative;}
+.discount-operate{
+    position:absolute;
+    top:10px;
+    right:10px;
+    display:flex;
+    gap:8px;
+}
+.operate-btn{
+    width:28px;
+    height:28px;
+    border-radius:6px;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:background 0.2s;
+}
+.btn-close-config{
+    background:transparent;color:#666;
+}
+.btn-close-config:hover{
+    background:#f5f5f5;
+}
+.btn-save-config{
+    background:transparent;color:#111;
+}
+.btn-save-config:hover{
+    background:#f5f5f5;
+}
+.discount-title{
+    font-size:16px;font-weight:600;margin-bottom:12px;color:#6b3fc9;
+}
+.radio-group{
+    display:flex;gap:24px;margin-bottom:12px;
+}
+.radio-item{
+    display:flex;align-items:center;gap:6px;
+}
+.row-three{
+    display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;
+}
+.row-date{
+    display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;
+}
+.checkbox-item{
+    display:flex;align-items:center;gap:6px;margin-bottom:10px;cursor:pointer;
+}
+.btns-wrap{
+    margin-top:24px;display:flex;gap:12px;
+}
+.btn-cancel{
+    width:220px;padding:14px;border:1px solid #ddd;background:#fff;border-radius:6px;font-size:15px;cursor:pointer;
+}
+.btn-save{
+    flex:1;padding:14px;background:#8046e0;color:#fff;border:none;border-radius:6px;font-size:15px;cursor:pointer;
+}
+.icon{
+    width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;
+}
+.btn-add-discount{
+    margin-top:12px;padding:8px 16px;border:1px solid #8046e0;color:#8046e0;background:#fff;border-radius:6px;cursor:pointer;
+}
+.discount-list{
+    margin-top:12px;display:flex;flex-direction:column;gap:8px;
+}
+.discount-item{
+    padding:10px 12px;border:1px solid #e5e7eb;border-radius:6px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#333;
+}
+.discount-item-text{
+    cursor:pointer;
+}
+.discount-item:hover{
+    border-color:#8046e0;background:#f8f7ff;
+}
+.item-action-btn{
+    padding:4px 10px;border-radius:4px;border:1px solid #8046e0;color:#8046e0;background:#fff;cursor:pointer;font-size:12px;
+}
+.item-action-btn.disabled-state{
+    border-color:#ccc;color:#999;cursor:not-allowed;
+}
+.check-icon{
+    width:18px;height:18px;display:block;background:currentColor;clip-path:polygon(13.5% 45.5%, 41% 73%, 90% 20%, 100% 31%, 43% 88%, 0 47%);
+}
+.waffo-icon{
+    width:18px;height:18px;display:inline-block;background:linear-gradient(135deg,#00c8ff,#0052ff);border-radius:4px;position:relative;
+}
+.waffo-icon::after{
+    content:"W";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;
+}
+.stripe-icon{
+    width:18px;height:18px;display:inline-block;background:#635bff;border-radius:50%;position:relative;
+}
+.stripe-icon::after{
+    content:"S";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;
+}
+</style>
+</head>
+<body>
+<div class="modal">
+    <div class="modal-header">
+        <h2>新建产品</h2>
+        <div class="close">×</div>
+    </div>
+    <div class="tabs">
+        <div class="tab-item">产品</div>
+        <div class="tab-item active">商店信息</div>
+    </div>
+    <div class="content-wrap">
+        <!-- Apple -->
+        <div class="channel-panel">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <span class="icon">🍎</span>
+                    Apple App Store
+                </div>
+                <span>⌃</span>
+            </div>
+            <div class="panel-body">
+                <div class="form-item">
+                    <label class="form-label">产品ID</label>
+                    <input class="form-input" placeholder="请输入Apple产品ID">
+                </div>
+            </div>
+        </div>
+        <!-- Google -->
+        <div class="channel-panel">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <span class="icon">▶</span>
+                    Google Play Store
+                </div>
+                <span>⌃</span>
+            </div>
+            <div class="panel-body">
+                <div class="form-item">
+                    <label class="form-label">产品ID</label>
+                    <input class="form-input" placeholder="请输入Google产品ID">
+                </div>
+                <div class="form-item">
+                    <label class="form-label">基础方案ID</label>
+                    <input class="form-input" placeholder="请输入基础方案ID">
+                </div>
+            </div>
+        </div>
+        <!-- Stripe 前置，字段改为Stripe Price ID，保留优惠全套模块 -->
+        <div class="channel-panel">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <span class="stripe-icon"></span>
+                    Stripe
+                </div>
+                <span>⌃</span>
+            </div>
+            <div class="panel-body">
+                <div class="form-item">
+                    <label class="form-label">Stripe Price ID</label>
+                    <input class="form-input" placeholder="请输入Stripe Price ID">
+                </div>
+                <button id="stripeAddDiscountBtn" class="btn-add-discount">+ 添加优惠</button>
+                <div id="stripeDiscountListWrap" class="discount-list"></div>
+                <!-- Stripe专属优惠配置面板 -->
+                <div id="stripeDiscountWrap" class="discount-block">
+                    <div class="discount-operate">
+                        <div id="stripeCloseConfigBtn" class="operate-btn btn-close-config">×</div>
+                        <div id="stripeSaveConfigBtn" class="operate-btn btn-save-config">
+                            <svg class="check-icon" viewBox="0 0 18 18"></svg>
+                        </div>
+                    </div>
+                    <div class="discount-title">优惠配置</div>
+                    <div class="form-label">优惠类型</div>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="stripeDiscountType" id="stripeFree" value="free" checked>
+                            <label for="stripeFree">新人优惠</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="stripeDiscountType" id="stripeDiscount" value="discount">
+                            <label for="stripeDiscount">升级优惠</label>
+                        </div>
+                    </div>
+                    <div class="form-item">
+                        <label class="form-label">优惠名称</label>
+                        <input id="stripeDiscountNameInput" class="form-input" placeholder="自定义该优惠的展示名称">
+                    </div>
+                    <div class="row-three">
+                        <div class="form-item">
+                            <label class="form-label">优惠金额</label>
+                            <input id="stripePriceInput" class="form-input" placeholder="填写优惠金额，免费试用则填0" type="number" step="0.01">
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label">优惠周期类型</label>
+                            <select id="stripeCycleTypeSelect" class="form-input">
+                                <option value="day">day（天）</option>
+                                <option value="month">month（月）</option>
+                                <option value="year">year（年）</option>
+                            </select>
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label">优惠周期数值</label>
+                            <input id="stripeCycleNumInput" class="form-input" placeholder="输入数字，如7 / 1 / 3" type="number" min="1">
+                        </div>
+                    </div>
+                    <div class="form-item">
+                        <label class="form-label">优惠有效期</label>
+                        <div class="row-date">
+                            <div>
+                                <label class="form-label">开始日期</label>
+                                <input id="stripeStartDate" class="form-input" type="date">
+                            </div>
+                            <div>
+                                <label class="form-label">结束日期</label>
+                                <input id="stripeEndDate" class="form-input" type="date">
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="stripeLongValid">
+                                <label for="stripeLongValid">长期有效</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Waffo后置，字段改为定价币种、定价金额，保留优惠全套模块 -->
+        <div class="channel-panel">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <span class="waffo-icon"></span>
+                    Waffo
+                </div>
+                <span>⌃</span>
+            </div>
+            <div class="panel-body">
+                <div class="form-item">
+                    <label class="form-label">定价币种</label>
+                    <input class="form-input" placeholder="请输入定价币种">
+                </div>
+                <div class="form-item">
+                    <label class="form-label">定价金额</label>
+                    <input class="form-input" placeholder="请输入定价金额">
+                </div>
+                <button id="addDiscountBtn" class="btn-add-discount">+ 添加优惠</button>
+                <div id="waffoDiscountListWrap" class="discount-list"></div>
+                <!-- Waffo专属优惠配置面板 -->
+                <div id="waffoDiscountWrap" class="discount-block">
+                    <div class="discount-operate">
+                        <div id="waffoCloseConfigBtn" class="operate-btn btn-close-config">×</div>
+                        <div id="waffoSaveConfigBtn" class="operate-btn btn-save-config">
+                            <svg class="check-icon" viewBox="0 0 18 18"></svg>
+                        </div>
+                    </div>
+                    <div class="discount-title">优惠配置</div>
+                    <div class="form-label">优惠类型</div>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="waffoDiscountType" id="waffoFree" value="free" checked>
+                            <label for="waffoFree">新人优惠</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="waffoDiscountType" id="waffoDiscount" value="discount">
+                            <label for="waffoDiscount">升级优惠</label>
+                        </div>
+                    </div>
+                    <div class="form-item">
+                        <label class="form-label">优惠名称</label>
+                        <input id="waffoDiscountNameInput" class="form-input" placeholder="自定义该优惠的展示名称">
+                    </div>
+                    <div class="row-three">
+                        <div class="form-item">
+                            <label class="form-label">优惠金额</label>
+                            <input id="waffoPriceInput" class="form-input" placeholder="填写优惠金额，免费试用则填0" type="number" step="0.01">
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label">优惠周期类型</label>
+                            <select id="waffoCycleTypeSelect" class="form-input">
+                                <option value="day">day（天）</option>
+                                <option value="month">month（月）</option>
+                                <option value="year">year（年）</option>
+                            </select>
+                        </div>
+                        <div class="form-item">
+                            <label class="form-label">优惠周期数值</label>
+                            <input id="waffoCycleNumInput" class="form-input" placeholder="输入数字，如7 / 1 / 3" type="number" min="1">
+                        </div>
+                    </div>
+                    <div class="form-item">
+                        <label class="form-label">优惠有效期</label>
+                        <div class="row-date">
+                            <div>
+                                <label class="form-label">开始日期</label>
+                                <input id="waffoStartDate" class="form-input" type="date">
+                            </div>
+                            <div>
+                                <label class="form-label">结束日期</label>
+                                <input id="waffoEndDate" class="form-input" type="date">
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="waffoLongValid">
+                                <label for="waffoLongValid">长期有效</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="btns-wrap">
+            <button class="btn-cancel">取消</button>
+            <button class="btn-save">保存</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// 全局常量
+const today = new Date('2026-07-06');
+let editIndex = -1;
+let discountDataList = [];
+
+// Waffo DOM元素
+const waffoWrap = document.getElementById('waffoDiscountWrap');
+const waffoAddBtn = document.getElementById('addDiscountBtn');
+const waffoListWrap = document.getElementById('waffoDiscountListWrap');
+const waffoCloseBtn = document.getElementById('waffoCloseConfigBtn');
+const waffoSaveBtn = document.getElementById('waffoSaveConfigBtn');
+const waffoRadioFree = document.getElementById('waffoFree');
+const waffoRadioDiscount = document.getElementById('waffoDiscount');
+const waffoName = document.getElementById('waffoDiscountNameInput');
+const waffoPrice = document.getElementById('waffoPriceInput');
+const waffoCycleType = document.getElementById('waffoCycleTypeSelect');
+const waffoCycleNum = document.getElementById('waffoCycleNumInput');
+const waffoStart = document.getElementById('waffoStartDate');
+const waffoEnd = document.getElementById('waffoEndDate');
+const waffoLong = document.getElementById('waffoLongValid');
+
+// Stripe DOM元素
+const stripeWrap = document.getElementById('stripeDiscountWrap');
+const stripeAddBtn = document.getElementById('stripeAddDiscountBtn');
+const stripeListWrap = document.getElementById('stripeDiscountListWrap');
+const stripeCloseBtn = document.getElementById('stripeCloseConfigBtn');
+const stripeSaveBtn = document.getElementById('stripeSaveConfigBtn');
+const stripeRadioFree = document.getElementById('stripeFree');
+const stripeRadioDiscount = document.getElementById('stripeDiscount');
+const stripeName = document.getElementById('stripeDiscountNameInput');
+const stripePrice = document.getElementById('stripePriceInput');
+const stripeCycleType = document.getElementById('stripeCycleTypeSelect');
+const stripeCycleNum = document.getElementById('stripeCycleNumInput');
+const stripeStart = document.getElementById('stripeStartDate');
+const stripeEnd = document.getElementById('stripeEndDate');
+const stripeLong = document.getElementById('stripeLongValid');
+
+// 判断是否过期
+function isExpired(item) {
+    if (item.longValid) return false;
+    const end = new Date(item.endDate);
+    return end < today;
+}
+
+// 重置Waffo表单
+function resetWaffoForm() {
+    waffoRadioFree.checked = true;
+    waffoName.value = '';
+    waffoPrice.value = '';
+    waffoCycleType.value = 'day';
+    waffoCycleNum.value = '';
+    waffoStart.value = '';
+    waffoEnd.value = '';
+    waffoLong.checked = false;
+    waffoEnd.disabled = false;
+}
+// 重置Stripe表单
+function resetStripeForm() {
+    stripeRadioFree.checked = true;
+    stripeName.value = '';
+    stripePrice.value = '';
+    stripeCycleType.value = 'day';
+    stripeCycleNum.value = '';
+    stripeStart.value = '';
+    stripeEnd.value = '';
+    stripeLong.checked = false;
+    stripeEnd.disabled = false;
+}
+
+// 渲染两个渠道列表
+function renderAllList() {
+    waffoListWrap.innerHTML = '';
+    stripeListWrap.innerHTML = '';
+    discountDataList.forEach((item, idx) => {
+        const typeMap = {day:'天',month:'月',year:'年'};
+        const dateText = item.longValid ? '长期有效' : `${item.startDate} ~ ${item.endDate}`;
+        const expired = isExpired(item);
+        const itemDom = document.createElement('div');
+        itemDom.className = 'discount-item';
+        const textWrap = document.createElement('div');
+        textWrap.className = 'discount-item-text';
+        textWrap.innerText = `【${item.discountName}】金额：${item.amount}，周期：${item.cycleNum}${typeMap[item.cycleType]}，有效期：${dateText}`;
+        textWrap.addEventListener('click', () => {
+            editIndex = idx;
+            const data = discountDataList[idx];
+            if(data.channel === 'waffo'){
+                resetWaffoForm();
+                waffoRadioFree.checked = data.type === 'free';
+                waffoRadioDiscount.checked = data.type === 'discount';
+                waffoName.value = data.discountName;
+                waffoPrice.value = data.amount;
+                waffoCycleType.value = data.cycleType;
+                waffoCycleNum.value = data.cycleNum;
+                waffoStart.value = data.startDate;
+                waffoLong.checked = data.longValid;
+                if(data.longValid){
+                    waffoEnd.disabled = true;
+                    waffoEnd.value = '';
+                }else{
+                    waffoEnd.disabled = false;
+                    waffoEnd.value = data.endDate;
+                }
+                waffoWrap.style.display = 'block';
+            }else{
+                resetStripeForm();
+                stripeRadioFree.checked = data.type === 'free';
+                stripeRadioDiscount.checked = data.type === 'discount';
+                stripeName.value = data.discountName;
+                stripePrice.value = data.amount;
+                stripeCycleType.value = data.cycleType;
+                stripeCycleNum.value = data.cycleNum;
+                stripeStart.value = data.startDate;
+                stripeLong.checked = data.longValid;
+                if(data.longValid){
+                    stripeEnd.disabled = true;
+                    stripeEnd.value = '';
+                }else{
+                    stripeEnd.disabled = false;
+                    stripeEnd.value = data.endDate;
+                }
+                stripeWrap.style.display = 'block';
+            }
+        });
+        const actionBtn = document.createElement('div');
+        actionBtn.className = 'item-action-btn';
+        if(expired){
+            actionBtn.innerText = '已失效';
+            actionBtn.classList.add('disabled-state');
+            actionBtn.style.cursor = 'not-allowed';
+        }else{
+            actionBtn.innerText = item.disabled ? '开启' : '禁用';
+            actionBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                discountDataList[idx].disabled = !discountDataList[idx].disabled;
+                renderAllList();
+            })
+        }
+        itemDom.appendChild(textWrap);
+        itemDom.appendChild(actionBtn);
+        if(item.channel === 'waffo') waffoListWrap.appendChild(itemDom);
+        else stripeListWrap.appendChild(itemDom);
+    })
+}
+
+// Waffo长期有效联动
+waffoLong.addEventListener('change', () => {
+    if(waffoLong.checked){
+        waffoEnd.value = '';
+        waffoEnd.disabled = true;
+    }else waffoEnd.disabled = false;
+})
+// Stripe长期有效联动
+stripeLong.addEventListener('change', () => {
+    if(stripeLong.checked){
+        stripeEnd.value = '';
+        stripeEnd.disabled = true;
+    }else stripeEnd.disabled = false;
+})
+
+// Waffo添加优惠按钮
+waffoAddBtn.addEventListener('click', () => {
+    resetWaffoForm();
+    waffoWrap.style.display = 'block';
+})
+// Waffo关闭弹窗
+waffoCloseBtn.addEventListener('click', () => {
+    waffoWrap.style.display = 'none';
+    editIndex = -1;
+})
+// Waffo保存
+waffoSaveBtn.addEventListener('click', () => {
+    const nameVal = waffoName.value.trim();
+    const amountVal = waffoPrice.value.trim();
+    const cycleNumVal = waffoCycleNum.value.trim();
+    const startVal = waffoStart.value.trim();
+    const longCheck = waffoLong.checked;
+    const endVal = waffoEnd.value.trim();
+    if(!nameVal || !amountVal || !cycleNumVal || !startVal){
+        alert('请填写完整优惠配置参数');
+        return;
+    }
+    if(!longCheck && !endVal){
+        alert('请填写完整优惠配置参数');
+        return;
+    }
+    const saveData = {
+        channel: 'waffo',
+        discountName: nameVal,
+        type: waffoRadioFree.checked ? 'free' : 'discount',
+        amount: amountVal,
+        cycleType: waffoCycleType.value,
+        cycleNum: cycleNumVal,
+        startDate: startVal,
+        endDate: longCheck ? '' : endVal,
+        longValid: longCheck,
+        disabled: false
+    }
+    if(editIndex >= 0){
+        saveData.disabled = discountDataList[editIndex].disabled;
+        discountDataList[editIndex] = saveData;
+    }else{
+        discountDataList.push(saveData);
+    }
+    renderAllList();
+    waffoWrap.style.display = 'none';
+    editIndex = -1;
+})
+
+// Stripe添加优惠按钮
+stripeAddBtn.addEventListener('click', () => {
+    resetStripeForm();
+    stripeWrap.style.display = 'block';
+})
+// Stripe关闭弹窗
+stripeCloseBtn.addEventListener('click', () => {
+    stripeWrap.style.display = 'none';
+    editIndex = -1;
+})
+// Stripe保存
+stripeSaveBtn.addEventListener('click', () => {
+    const nameVal = stripeName.value.trim();
+    const amountVal = stripePrice.value.trim();
+    const cycleNumVal = stripeCycleNum.value.trim();
+    const startVal = stripeStart.value.trim();
+    const longCheck = stripeLong.checked;
+    const endVal = stripeEnd.value.trim();
+    if(!nameVal || !amountVal || !cycleNumVal || !startVal){
+        alert('请填写完整优惠配置参数');
+        return;
+    }
+    if(!longCheck && !endVal){
+        alert('请填写完整优惠配置参数');
+        return;
+    }
+    const saveData = {
+        channel: 'stripe',
+        discountName: nameVal,
+        type: stripeRadioFree.checked ? 'free' : 'discount',
+        amount: amountVal,
+        cycleType: stripeCycleType.value,
+        cycleNum: cycleNumVal,
+        startDate: startVal,
+        endDate: longCheck ? '' : endVal,
+        longValid: longCheck,
+        disabled: false
+    }
+    if(editIndex >= 0){
+        saveData.disabled = discountDataList[editIndex].disabled;
+        discountDataList[editIndex] = saveData;
+    }else{
+        discountDataList.push(saveData);
+    }
+    renderAllList();
+    stripeWrap.style.display = 'none';
+    editIndex = -1;
+})
+
+// 优惠金额占位文字同步
+waffoRadioFree.addEventListener('change', ()=>{waffoPrice.placeholder = '填写优惠金额，免费试用则填0'})
+waffoRadioDiscount.addEventListener('change', ()=>{waffoPrice.placeholder = '填写优惠金额，免费试用则填0'})
+stripeRadioFree.addEventListener('change', ()=>{stripePrice.placeholder = '填写优惠金额，免费试用则填0'})
+stripeRadioDiscount.addEventListener('change', ()=>{stripePrice.placeholder = '填写优惠金额，免费试用则填0'})
+</script>
+</body>
+</html>
